@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-api
+  namespace: todo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-api
+  template:
+    metadata:
+      labels:
+        app: todo-api
+    spec:
+      containers:
+      - name: todo-api
+        image: bdodevopstodoapi.azurecr.io/todoapi:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: AZURE_KEY_VAULT_ENDPOINT
+          value: "https://bdo-devops-sqlserver.vault.azure.net/"
+        - name: AZURE_SQL_CONNECTION_STRING_KEY
+          value: "SqlConnectionString"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: todo-api
+  namespace: todo
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 80
+  selector:
+    app: todo-api
